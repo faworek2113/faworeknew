@@ -4,15 +4,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>FAWOREK | SYSTEM</title>
+<title>FAWOREK</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;800&family=Share+Tech+Mono&display=swap" rel="stylesheet">
 
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;600;800&display=swap');
-
 :root {
   --green: #00ff66;
-  --dark-green: #00b849;
-  --bg: #030605;
+  --bg: #020503;
 }
 
 * {
@@ -26,18 +25,18 @@ body {
   background: var(--bg);
   color: var(--green);
   font-family: 'Share Tech Mono', monospace;
-  overflow-x: hidden;
   text-align: center;
+  overflow-x: hidden;
 }
 
 body::before {
   content: "";
   position: fixed;
   inset: 0;
-  background:
-    linear-gradient(rgba(0,255,100,.035) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(0,255,100,.035) 1px, transparent 1px);
-  background-size: 45px 45px;
+  background-image:
+    linear-gradient(rgba(0,255,102,.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,255,102,.035) 1px, transparent 1px);
+  background-size: 40px 40px;
   pointer-events: none;
   z-index: -1;
 }
@@ -46,8 +45,7 @@ body::after {
   content: "";
   position: fixed;
   inset: 0;
-  background: radial-gradient(ellipse at center,
-    transparent 20%, #000 100%);
+  background: radial-gradient(ellipse, transparent 15%, #000 100%);
   pointer-events: none;
   z-index: -1;
 }
@@ -55,184 +53,138 @@ body::after {
 #main {
   min-height: 100vh;
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 30px 20px;
-}
-
-.tag {
-  color: #438d61;
-  font-size: 12px;
-  letter-spacing: 6px;
-  margin-bottom: 25px;
+  flex-direction: column;
+  padding: 20px;
 }
 
 #title {
   font-family: 'Orbitron', sans-serif;
-  font-size: clamp(55px, 12vw, 125px);
+  font-size: clamp(55px, 12vw, 130px);
   font-weight: 800;
-  letter-spacing: 10px;
+  letter-spacing: 12px;
   color: var(--green);
-  text-shadow:
-    0 0 10px rgba(0,255,102,.8),
-    0 0 35px rgba(0,255,102,.4);
-  animation: glow 3s infinite alternate;
+  text-shadow: 0 0 15px var(--green), 0 0 45px rgba(0,255,102,.4);
+  animation: pulse 3s infinite alternate;
 }
 
-.subtitle {
-  color: #438d61;
-  letter-spacing: 5px;
-  font-size: 12px;
-  margin-top: 20px;
-}
-
-.separator {
+.line {
   width: 180px;
   height: 1px;
   background: var(--green);
   box-shadow: 0 0 15px var(--green);
-  margin: 40px auto;
+  margin: 45px 0;
 }
 
 #enterBtn {
+  background: transparent;
+  border: 1px solid var(--green);
+  color: var(--green);
+  padding: 20px 65px;
   font-family: 'Orbitron', sans-serif;
   font-size: 17px;
-  font-weight: 600;
-  letter-spacing: 5px;
-  color: var(--green);
-  background: rgba(0,255,102,.04);
-  border: 1px solid var(--green);
-  padding: 20px 65px;
+  letter-spacing: 6px;
   cursor: pointer;
   transition: .3s;
-  box-shadow: 0 0 15px rgba(0,255,102,.08);
 }
 
 #enterBtn:hover {
   background: var(--green);
-  color: #000;
-  box-shadow: 0 0 35px rgba(0,255,102,.5);
-  transform: translateY(-4px);
+  color: black;
+  box-shadow: 0 0 35px var(--green);
+  transform: scale(1.07);
 }
 
 .footer {
   position: fixed;
   bottom: 20px;
-  color: #285a3b;
-  font-size: 10px;
-  letter-spacing: 3px;
   width: 100%;
-}
-
-#consent {
-  display: none;
-  width: min(450px, 100%);
-  margin-top: 30px;
-  padding: 25px;
-  border: 1px solid #145d34;
-  background: rgba(0,20,10,.9);
-}
-
-#consent p {
-  color: #8ab99b;
-  font-size: 13px;
-  line-height: 1.8;
-  margin-bottom: 20px;
-}
-
-#consent button {
-  background: transparent;
-  border: 1px solid var(--green);
-  color: var(--green);
-  padding: 12px 25px;
-  cursor: pointer;
-  font-family: inherit;
-}
-
-#consent button:hover {
-  background: var(--green);
-  color: black;
+  color: #28613d;
+  font-size: 11px;
+  letter-spacing: 3px;
 }
 
 #info {
   display: none;
-  width: min(850px, 95%);
-  margin: 50px auto;
+  width: min(950px, 94%);
+  margin: 65px auto;
   padding-bottom: 60px;
 }
 
-.info-header {
+.heading {
   font-family: 'Orbitron', sans-serif;
-  font-size: 25px;
+  font-size: clamp(22px, 5vw, 35px);
   letter-spacing: 5px;
-  margin-bottom: 10px;
+  margin-bottom: 12px;
+  text-shadow: 0 0 15px var(--green);
 }
 
-.info-sub {
-  color: #438d61;
+.subheading {
+  color: #42885c;
+  letter-spacing: 4px;
   font-size: 11px;
-  letter-spacing: 3px;
-  margin-bottom: 35px;
+  margin-bottom: 45px;
 }
 
 .grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: 12px;
+  gap: 15px;
 }
 
-.item {
+.card {
+  padding: 22px;
   text-align: left;
-  padding: 20px;
+  border: 1px solid rgba(0,255,102,.2);
   background: rgba(0,255,102,.025);
-  border: 1px solid rgba(0,255,102,.17);
-  transition: .25s;
-  animation: appear .6s both;
+  transition: .3s;
+  opacity: 0;
+  animation: appear .7s forwards;
 }
 
-.item:hover {
+.card:hover {
   border-color: var(--green);
   background: rgba(0,255,102,.07);
-  transform: translateY(-3px);
+  transform: translateY(-4px);
+  box-shadow: 0 0 20px rgba(0,255,102,.08);
 }
 
-.item .label {
+.label {
+  font-size: 11px;
   color: #438d61;
-  font-size: 10px;
   letter-spacing: 3px;
-  margin-bottom: 12px;
-  text-transform: uppercase;
+  margin-bottom: 13px;
 }
 
-.item .value {
-  color: #c1ffd5;
+.value {
+  color: #c5ffda;
   font-size: 15px;
   overflow-wrap: anywhere;
 }
 
 .status {
+  margin-top: 40px;
   color: var(--green);
-  margin-top: 35px;
+  letter-spacing: 4px;
   font-size: 11px;
-  letter-spacing: 3px;
 }
 
-@keyframes glow {
-  from { text-shadow: 0 0 10px #00ff66; }
-  to { text-shadow: 0 0 35px #00ff66, 0 0 70px #00b849; }
+@keyframes pulse {
+  from { text-shadow: 0 0 10px var(--green); }
+  to { text-shadow: 0 0 30px var(--green), 0 0 65px #00a944; }
 }
 
 @keyframes appear {
-  from { opacity: 0; transform: translateY(20px); }
+  from { opacity: 0; transform: translateY(25px); }
   to { opacity: 1; transform: translateY(0); }
 }
 
 @media(max-width:600px) {
+  #title { letter-spacing: 5px; }
   .grid { grid-template-columns: 1fr; }
-  #title { letter-spacing: 4px; }
   #enterBtn { padding: 17px 45px; }
-  .item { padding: 17px; }
+  .card { padding: 18px; }
 }
 </style>
 </head>
@@ -240,58 +192,36 @@ body::after {
 <body>
 
 <div id="main">
-  <div class="tag">[ SYSTEM ONLINE ]</div>
-
   <div id="title">FAWOREK</div>
-
-  <div class="subtitle">WELCOME TO THE SYSTEM</div>
-
-  <div class="separator"></div>
-
-  <button id="enterBtn">ENTER SYSTEM</button>
-
-  <div id="consent">
-    <p>
-      System może pobrać Twój publiczny adres IP oraz
-      przybliżone informacje o lokalizacji i przeglądarce.
-      Dane zostaną wyświetlone na ekranie.
-      Czy chcesz kontynuować?
-    </p>
-    <button id="accept">I AGREE / CONTINUE</button>
-  </div>
+  <div class="line"></div>
+  <button id="enterBtn">ENTER</button>
 </div>
 
 <div id="info">
-  <div class="info-header">SYSTEM INFORMATION</div>
-  <div class="info-sub">[ CONNECTION ESTABLISHED ]</div>
+  <div class="heading">SYSTEM INFORMATION</div>
+  <div class="subheading">CONNECTION ESTABLISHED</div>
 
   <div class="grid" id="grid"></div>
 
-  <div class="status">● SYSTEM RUNNING</div>
+  <div class="status">● SYSTEM ONLINE</div>
 </div>
 
-<div class="footer">FAWOREK © 2026 — ALL SYSTEMS OPERATIONAL</div>
+<div class="footer">FAWOREK © 2026</div>
 
 <audio id="music" loop>
   <source src="muzyka.mp3" type="audio/mpeg">
 </audio>
 
 <script>
-const enter = document.getElementById('enterBtn');
-const consent = document.getElementById('consent');
-const accept = document.getElementById('accept');
+const enterBtn = document.getElementById('enterBtn');
+const main = document.getElementById('main');
 const info = document.getElementById('info');
 const grid = document.getElementById('grid');
 const music = document.getElementById('music');
 
-enter.addEventListener('click', () => {
-  enter.style.display = 'none';
-  consent.style.display = 'block';
-});
+enterBtn.addEventListener('click', async () => {
 
-accept.addEventListener('click', async () => {
-  consent.style.display = 'none';
-  document.getElementById('main').style.display = 'none';
+  main.style.display = 'none';
   info.style.display = 'block';
 
   music.volume = 0.35;
@@ -302,7 +232,7 @@ accept.addEventListener('click', async () => {
   try {
     const response = await fetch('https://ipapi.co/json/');
     if (response.ok) data = await response.json();
-  } catch (e) {}
+  } catch(e) {}
 
   const items = [
     ['IP ADDRESS', data.ip || 'UNAVAILABLE'],
@@ -324,8 +254,8 @@ accept.addEventListener('click', async () => {
 
   items.forEach(([label, value], i) => {
     const card = document.createElement('div');
-    card.className = 'item';
-    card.style.animationDelay = `${i * 70}ms`;
+    card.className = 'card';
+    card.style.animationDelay = `${i * 80}ms`;
 
     const title = document.createElement('div');
     title.className = 'label';
@@ -338,6 +268,8 @@ accept.addEventListener('click', async () => {
     card.append(title, content);
     grid.appendChild(card);
   });
+
+  window.scrollTo({ top: 0, behavior: 'smooth' });
 });
 </script>
 
