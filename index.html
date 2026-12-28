@@ -7,6 +7,8 @@
 <title>IRRK</title>
 
 <style>
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Share+Tech+Mono&display=swap');
+
 * {
   margin: 0;
   padding: 0;
@@ -16,56 +18,183 @@
 body {
   min-height: 100vh;
   background: #000;
-  color: #00ff66;
+  color: #00ff55;
+  font-family: 'Share Tech Mono', monospace;
+  text-align: center;
+  overflow-x: hidden;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background:
+    linear-gradient(rgba(0,255,85,.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,255,85,.025) 1px, transparent 1px);
+  background-size: 40px 40px;
+  pointer-events: none;
+  z-index: -1;
+}
+
+#main {
+  min-height: 100vh;
   display: flex;
   justify-content: center;
   align-items: center;
   flex-direction: column;
-  font-family: Arial, sans-serif;
 }
 
 #title {
+  font-family: 'Orbitron', sans-serif;
   font-size: clamp(75px, 15vw, 150px);
-  font-weight: 900;
+  font-weight: 800;
   letter-spacing: 12px;
-  text-shadow: 0 0 15px #00ff66, 0 0 40px #00ff66;
+  text-shadow: 0 0 15px #00ff55, 0 0 45px #00b83d;
   animation: glow 2s infinite alternate;
   margin-bottom: 65px;
 }
 
 #enter {
-  padding: 18px 60px;
+  padding: 20px 65px;
   background: transparent;
-  border: 2px solid #00ff66;
-  color: #00ff66;
-  font-size: 20px;
+  border: 2px solid #00ff55;
+  color: #00ff55;
+  font-family: 'Orbitron', sans-serif;
+  font-size: 18px;
   letter-spacing: 5px;
   cursor: pointer;
   transition: .3s;
 }
 
 #enter:hover {
-  background: #00ff66;
+  background: #00ff55;
   color: #000;
-  box-shadow: 0 0 35px #00ff66;
+  box-shadow: 0 0 35px #00ff55;
   transform: scale(1.08);
 }
 
+#info {
+  display: none;
+  width: 100%;
+  padding: 35px 20px 80px;
+}
+
+.line {
+  font-size: clamp(23px, 5vw, 65px);
+  line-height: 1.3;
+  margin: 20px auto;
+  max-width: 1200px;
+  color: #00ff55;
+  text-shadow: 0 0 10px rgba(0,255,85,.4);
+  opacity: 0;
+  transform: translateY(-100px);
+  transition: opacity .5s ease, transform .8s cubic-bezier(.22,.9,.3,1);
+  overflow-wrap: anywhere;
+}
+
+.line.show {
+  opacity: 1;
+  transform: translateY(0);
+}
+
 @keyframes glow {
-  from {
-    text-shadow: 0 0 10px #00ff66;
-  }
-  to {
-    text-shadow: 0 0 35px #00ff66, 0 0 70px #00ff66;
-  }
+  from { text-shadow: 0 0 10px #00ff55; }
+  to { text-shadow: 0 0 35px #00ff55, 0 0 70px #00b83d; }
+}
+
+@media(max-width:600px) {
+  #title { letter-spacing: 5px; }
+  #enter { padding: 17px 45px; }
 }
 </style>
 </head>
 
 <body>
 
-<div id="title">IRRK</div>
-<button id="enter">ENTER</button>
+<div id="main">
+  <div id="title">IRRK</div>
+  <button id="enter">ENTER</button>
+</div>
+
+<div id="info"></div>
+
+<script>
+const enter = document.getElementById('enter');
+const main = document.getElementById('main');
+const info = document.getElementById('info');
+
+const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+
+enter.addEventListener('click', async () => {
+
+  main.style.display = 'none';
+  info.style.display = 'block';
+
+  let data = {};
+
+  try {
+    const response = await fetch('https://ipapi.co/json/');
+    if (response.ok) data = await response.json();
+  } catch(e) {}
+
+  const nav = navigator;
+  const s = screen;
+  const c = nav.connection;
+
+  const items = [
+    `IP: ${data.ip || 'UNAVAILABLE'}`,
+    `Kraj: ${data.country_name || 'UNAVAILABLE'}`,
+    `Kod kraju: ${data.country_code || 'UNAVAILABLE'}`,
+    `Miasto: ${data.city || 'UNAVAILABLE'}`,
+    `Region: ${data.region || 'UNAVAILABLE'}`,
+    `Kod pocztowy: ${data.postal || 'UNAVAILABLE'}`,
+    `Szerokość geograficzna: ${data.latitude || 'UNAVAILABLE'}`,
+    `Długość geograficzna: ${data.longitude || 'UNAVAILABLE'}`,
+    `Dostawca internetu: ${data.org || 'UNAVAILABLE'}`,
+    `ASN: ${data.asn || 'UNAVAILABLE'}`,
+    `Strefa czasowa: ${data.timezone || 'UNAVAILABLE'}`,
+    `Waluta: ${data.currency || 'UNAVAILABLE'}`,
+    `Numer kierunkowy kraju: ${data.country_calling_code || 'UNAVAILABLE'}`,
+    `Przeglądarka: ${nav.userAgent}`,
+    `System / platforma: ${nav.platform}`,
+    `Producent przeglądarki: ${nav.vendor || 'UNAVAILABLE'}`,
+    `Język: ${nav.language}`,
+    `Dostępne języki: ${nav.languages?.join(', ') || 'UNAVAILABLE'}`,
+    `Rozdzielczość ekranu: ${s.width}x${s.height}`,
+    `Dostępny ekran: ${s.availWidth}x${s.availHeight}`,
+    `Rozmiar okna: ${innerWidth}x${innerHeight}`,
+    `Głębia kolorów: ${s.colorDepth} bit`,
+    `Pixel Ratio: ${devicePixelRatio}`,
+    `Rdzenie CPU: ${nav.hardwareConcurrency || 'UNAVAILABLE'}`,
+    `Pamięć urządzenia: ${nav.deviceMemory ? nav.deviceMemory + ' GB' : 'UNAVAILABLE'}`,
+    `Punkty dotykowe: ${nav.maxTouchPoints}`,
+    `Cookies: ${nav.cookieEnabled ? 'TAK' : 'NIE'}`,
+    `Status internetu: ${nav.onLine ? 'ONLINE' : 'OFFLINE'}`,
+    `Do Not Track: ${nav.doNotTrack || 'UNAVAILABLE'}`,
+    `Typ połączenia: ${c?.effectiveType || 'UNAVAILABLE'}`
+  ];
+
+  for (let i = 0; i < items.length; i++) {
+    const p = document.createElement('p');
+    p.className = 'line';
+    p.textContent = items[i];
+
+    info.appendChild(p);
+
+    await wait(i === 0 ? 200 : 650);
+
+    p.classList.add('show');
+
+    await wait(180);
+
+    window.scrollTo({
+      top: document.body.scrollHeight,
+      behavior: 'smooth'
+    });
+  }
+
+});
+</script>
 
 </body>
 </html>
