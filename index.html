@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="pl">
 <head>
@@ -163,32 +162,75 @@ function systemInfo() {
   return navigator.platform || 'Nieznany';
 }
 
+// Sprawdza, czy adres IPv4 należy do prywatnej sieci lokalnej.
+function isPrivateIPv4(ip) {
+  const parts = ip.split('.').map(Number);
+  if (parts.length !== 4 || parts.some(n => !Number.isInteger(n) || n < 0 || n > 255)) {
+    return false;
+  }
+
+  const [a, b] = parts;
+
+  return (
+    a === 10 ||
+    (a === 172 && b >= 16 && b <= 31) ||
+    (a === 192 && b === 168) ||
+    (a === 169 && b === 254)
+  );
+}
+
+// Rozpoznaje prywatne/lokalne adresy IPv4 i IPv6.
+function isPrivateIP(ip) {
+  if (!ip || typeof ip !== 'string') return false;
+
+  const cleanIP = ip.replace(/^\[|\]$/g, '').split('%')[0].toLowerCase();
+
+  if (cleanIP.includes('.')) return isPrivateIPv4(cleanIP);
+
+  // IPv6: ULA (fc00::/7), link-local (fe80::/10) i loopback.
+  return (
+    cleanIP === '::1' ||
+    cleanIP.startsWith('fc') ||
+    cleanIP.startsWith('fd') ||
+    /^fe[89ab]/.test(cleanIP)
+  );
+}
+
+// Pobiera prywatne IP przez WebRTC. Serwer STUN pomaga uzyskać kandydatów ICE.
+// Przeglądarka może jednak ukrywać adres lokalny pod nazwą mDNS (*.local).
 function getLocalIPs() {
   return new Promise(resolve => {
     if (!window.RTCPeerConnection) {
-      resolve([add('Prywatne IP', 'Niedostępne')]);
+      resolve([add('Prywatne IP', 'WebRTC niedostępne')]);
       return;
     }
 
     const ips = new Set();
     let finished = false;
     let pc;
+    let timeoutId;
 
     const finish = () => {
       if (finished) return;
       finished = true;
+      clearTimeout(timeoutId);
 
       if (pc) pc.close();
 
       resolve(
         ips.size
           ? [...ips].map(ip => add('Prywatne IP', ip))
-          : [add('Prywatne IP', 'Ukryte lub niedostępne')]
+          : [add('Prywatne IP', 'Ukryte przez przeglądarkę lub niedostępne')]
       );
     };
 
     try {
-      pc = new RTCPeerConnection({iceServers: []});
+      pc = new RTCPeerConnection({
+        iceServers: [
+          { urls: 'stun:stun.l.google.com:19302' }
+        ]
+      });
+
       pc.createDataChannel('irrk');
 
       pc.onicecandidate = event => {
@@ -197,31 +239,75 @@ function getLocalIPs() {
           return;
         }
 
-        const matches =
-          event.candidate.candidate.match(
-            /(?:\d{1,3}\.){3}\d{1,3}/g
-          ) || [];
+        const candidate = event.candidate;
+        const found = new Set();
 
-        for (const ip of matches) {
-          const privateIP =
-            ip.startsWith('192.168.') ||
-            ip.startsWith('10.') ||
-            /^172\.(1[6-9]|2\d|3[01])\./.test(ip);
+        // Nowsze przeglądarki udostępniają adres w candidate.address.
+        if (candidate.address) found.add(candidate.address);
 
-          if (privateIP) ips.add(ip);
+        // Zapasowo odczytujemy adres z tekstu kandydata ICE.
+        const text = candidate.candidate || '';
+        const ipv4Matches = text.match(/(?:\d{1,3}\.){3}\d{1,3}/g) || [];
+        for (const ip of ipv4Matches) found.add(ip);
+
+        // Adresy IPv6 występujące w kandydacie ICE.
+        const ipv6Matches = text.match(/(?:[0-9a-f]{0,4}:){2,}[0-9a-f:]{0,}/gi) || [];
+        for (const ip of ipv6Matches) found.add(ip);
+
+        for (const ip of found) {
+          if (isPrivateIP(ip)) ips.add(ip);
         }
+      };
+
+      pc.onicegatheringstatechange = () => {
+        if (pc.iceGatheringState === 'complete') finish();
       };
 
       pc.createOffer()
         .then(offer => pc.setLocalDescription(offer))
         .catch(finish);
 
-      setTimeout(finish, 4000);
+      timeoutId = setTimeout(finish, 6000);
 
     } catch {
       finish();
     }
   });
+}
+
+// Publiczne IP jest pobierane z zewnętrznego serwisu sprawdzającego adres,
+// który widzi Internet (np. adres wyjściowy VPN/proxy, jeśli jest używany).
+async function getPublicIP() {
+  const endpoints = [
+    'https://api64.ipify.org?format=json',
+    'https://api.ipify.org?format=json'
+  ];
+
+  for (const endpoint of endpoints) {
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 6000);
+
+    try {
+      const response = await fetch(endpoint, {
+        method: 'GET',
+        cache: 'no-store',
+        signal: controller.signal
+      });
+
+      if (!response.ok) continue;
+
+      const data = await response.json();
+      if (data && data.ip) {
+        return [add('Publiczne IP', data.ip)];
+      }
+    } catch {
+      // Próbujemy kolejny endpoint.
+    } finally {
+      clearTimeout(timeoutId);
+    }
+  }
+
+  return [add('Publiczne IP', 'Nie udało się pobrać (brak odpowiedzi API)')];
 }
 
 function getWebGL() {
@@ -484,10 +570,8 @@ async function getDeviceInfo() {
       typeof PerformanceObserver !== 'undefined'),
     add('Obsługa BroadcastChannel',
       typeof BroadcastChannel !== 'undefined'),
-    add('Obsługa MessageChannel',
-      typeof MessageChannel !== 'undefined'),
-    add('Obsługa MessagePort',
-      typeof MessagePort !== 'undefined'),
+    add('Obsługa MessageChannel', typeof MessageChannel !== 'undefined'),
+    add('Obsługa MessagePort', typeof MessagePort !== 'undefined'),
     add('Obsługa TextEncoder', typeof TextEncoder !== 'undefined'),
     add('Obsługa TextDecoder', typeof TextDecoder !== 'undefined'),
     add('Obsługa structuredClone', typeof structuredClone !== 'undefined')
@@ -713,9 +797,10 @@ async function displayInfo() {
   infoDiv.appendChild(loading);
 
   try {
-    const [ipData, deviceData, storageData, mediaData] =
+    const [ipData, publicIPData, deviceData, storageData, mediaData] =
       await Promise.all([
         getLocalIPs(),
+        getPublicIP(),
         getDeviceInfo(),
         getStorageInfo(),
         getLocalMediaInfo()
@@ -725,16 +810,11 @@ async function displayInfo() {
 
     const allData = [
       ...ipData,
+      ...publicIPData,
       ...deviceData,
       ...storageData,
       ...mediaData
     ];
-
-    let count = 0;
-
-    const counter = document.createElement('p');
-    counter.className = 'line show';
-    infoDiv.appendChild(counter);
 
     for (const [name, value] of allData) {
       const p = document.createElement('p');
@@ -747,10 +827,6 @@ async function displayInfo() {
       await wait(120);
       p.classList.add('show');
 
-      count++;
-      counter.textContent =
-        'IRRK SCAN: ' + count + ' / ' + allData.length;
-
       window.scrollTo({
         top: document.body.scrollHeight,
         behavior: 'smooth'
@@ -758,9 +834,6 @@ async function displayInfo() {
 
       await wait(100);
     }
-
-    counter.textContent =
-      'IRRK SCAN COMPLETE // ' + count + ' INFORMACJI';
 
   } catch (error) {
     loading.textContent =
